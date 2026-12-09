@@ -14,6 +14,8 @@ import {
   isExamPrepKaro,
   topicLabel,
 } from "@/lib/data";
+import Header from "@/components/Header";
+import Spotlight from "@/components/Spotlight";
 import RangeFilter from "@/components/RangeFilter";
 import KpiRow from "@/components/KpiRow";
 import TrendChart from "@/components/TrendChart";
@@ -39,7 +41,7 @@ function nextAutoSyncEta(): string {
   return `~${diffH}h ${diffM}m`;
 }
 
-export default function DashboardClient({ posts }: { posts: Post[] }) {
+export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: Post[]; examPrepKaroPosts: Post[] }) {
   const [range, setRange] = useState<RangeKey>("week");
   const [search, setSearch] = useState("");
   const [topicFilter, setTopicFilter] = useState("");
@@ -132,102 +134,111 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-ink">General Monitoring</h2>
-          <p className="text-sm text-muted">
-            Latest news &amp; trending items first. Default view: this week (Monday onwards).
-            {lastUpdated && (
-              <span className="ml-1.5">
-                &middot; Updated {new Date(lastUpdated).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-              </span>
+    <>
+      <div className="sticky top-0 z-40 bg-background shadow-sm">
+        <Header />
+        <div className="border-t border-divider bg-background">
+          <div className="mx-auto max-w-7xl px-6 py-2 flex flex-wrap items-center gap-2">
+            <RangeFilter value={range} onChange={setRange} />
+            <div className="flex-1 min-w-[160px]">
+              <label htmlFor="dashboard-search" className="sr-only">
+                Search posts
+              </label>
+              <input
+                id="dashboard-search"
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search headlines, source, keyword, region..."
+                className="w-full rounded-xl border border-divider bg-card px-3.5 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+              />
+            </div>
+            <div>
+              <label htmlFor="dashboard-topic" className="sr-only">
+                Filter by topic
+              </label>
+              <select
+                id="dashboard-topic"
+                value={topicFilter}
+                onChange={(e) => setTopicFilter(e.target.value)}
+                className="rounded-xl border border-divider bg-card px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+              >
+                <option value="">All topics</option>
+                {topicOptions.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {(search || topicFilter) && (
+              <button
+                onClick={handleClear}
+                className="rounded-xl border border-divider bg-card px-3 py-1.5 text-sm text-muted shadow-sm hover:bg-cream-dark"
+              >
+                Clear
+              </button>
             )}
-          </p>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-3.5 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-amber-dark disabled:opacity-60"
+            >
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
         </div>
-        <RangeFilter value={range} onChange={setRange} />
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div className="flex-1 min-w-0">
-          <label htmlFor="dashboard-search" className="sr-only">
-            Search posts
-          </label>
-          <input
-            id="dashboard-search"
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search headlines, source, keyword, region..."
-            className="w-full rounded-xl border border-divider bg-card px-3.5 py-2 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
-          />
-        </div>
-        <div>
-          <label htmlFor="dashboard-topic" className="sr-only">
-            Filter by topic
-          </label>
-          <select
-            id="dashboard-topic"
-            value={topicFilter}
-            onChange={(e) => setTopicFilter(e.target.value)}
-            className="rounded-xl border border-divider bg-card px-3 py-2 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
-          >
-            <option value="">All topics</option>
-            {topicOptions.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        {(search || topicFilter) && (
-          <button
-            onClick={handleClear}
-            className="rounded-xl border border-divider bg-card px-3 py-2 text-base text-muted shadow-sm hover:bg-cream-dark"
-          >
-            Clear
-          </button>
-        )}
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-3.5 py-2 text-base font-medium text-white shadow-sm hover:bg-amber-dark disabled:opacity-60"
-        >
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
-      </div>
-      {syncEta && (
-        <p className="text-xs text-muted">
-          Auto-syncs daily &middot; next scheduled run in {syncEta} (&#126;6:00 AM IST)
-        </p>
-      )}
-      {refreshError && <p className="text-sm text-sent-negative">{refreshError}</p>}
-      {toast && (
-        <div className="rounded-xl border border-sent-positive/30 bg-sent-positive/10 px-3.5 py-2 text-sm text-ink flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-sent-positive shrink-0" />
-          {toast}
-        </div>
-      )}
+      <main className="flex-1 mx-auto w-full max-w-7xl px-6 py-6 space-y-6">
+        <Spotlight posts={examPrepKaroPosts} />
 
-      <KpiRow kpis={kpis} />
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-lg font-semibold text-ink">General Monitoring</h2>
+            <p className="text-sm text-muted">
+              Latest news &amp; trending items first. Default view: this week (Monday onwards).
+              {lastUpdated && (
+                <span className="ml-1.5">
+                  &middot; Updated {new Date(lastUpdated).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              )}
+            </p>
+            {syncEta && (
+              <p className="text-xs text-muted mt-1">
+                Auto-syncs daily &middot; next scheduled run in {syncEta} (&#126;6:00 AM IST)
+              </p>
+            )}
+            {refreshError && <p className="text-sm text-sent-negative mt-1">{refreshError}</p>}
+            {toast && (
+              <div className="mt-2 rounded-xl border border-sent-positive/30 bg-sent-positive/10 px-3.5 py-2 text-sm text-ink flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-sent-positive shrink-0" />
+                {toast}
+              </div>
+            )}
+          </div>
 
-      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
-        <div className="lg:col-span-2">
-          <TrendChart data={trend} />
+          <KpiRow kpis={kpis} />
+
+          <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+            <div className="lg:col-span-2">
+              <TrendChart data={trend} />
+            </div>
+            <SentimentDonut kpis={kpis} />
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+            <div className="lg:col-span-2">
+              <RegionHeatmap data={regions} />
+            </div>
+            <TopSources data={outlets} />
+          </div>
+
+          <AlertsPanel posts={alerts} />
+
+          <DetailTable posts={sorted} />
         </div>
-        <SentimentDonut kpis={kpis} />
-      </div>
-
-      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
-        <div className="lg:col-span-2">
-          <RegionHeatmap data={regions} />
-        </div>
-        <TopSources data={outlets} />
-      </div>
-
-      <AlertsPanel posts={alerts} />
-
-      <DetailTable posts={sorted} />
-    </div>
+      </main>
+    </>
   );
 }
