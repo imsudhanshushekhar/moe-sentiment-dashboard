@@ -23,7 +23,7 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
         <h3 className="text-base font-semibold text-ink">
           News &amp; Video Coverage ({posts.length}){" "}
           <span className="font-normal text-muted">
-            &middot; most negative first &middot; click a headline to view the source &middot; social media (Reddit) tracked under Top Sources
+            &middot; latest date first, most negative to positive within each day &middot; click a headline to view the source &middot; social media (Reddit) tracked under Top Sources
           </span>
         </h3>
         <div className="flex items-center gap-2 text-sm text-muted">

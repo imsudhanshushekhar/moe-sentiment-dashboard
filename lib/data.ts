@@ -129,11 +129,13 @@ export function sortByDateDesc(posts: Post[]): Post[] {
   return [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
-/** Most negative sentiment first, then most positive last; same-score posts fall back to latest first. */
+/** Latest date first; within the same date, most negative sentiment first down to most positive. */
 export function sortBySeverity(posts: Post[]): Post[] {
   return [...posts].sort((a, b) => {
-    if (a.sentimentScore !== b.sentimentScore) return a.sentimentScore - b.sentimentScore;
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
+    const dateA = new Date(a.date).toDateString();
+    const dateB = new Date(b.date).toDateString();
+    if (dateA !== dateB) return new Date(b.date).getTime() - new Date(a.date).getTime();
+    return a.sentimentScore - b.sentimentScore;
   });
 }
 
