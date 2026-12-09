@@ -46,7 +46,7 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-ink text-cream text-left">
+            <tr className="bg-cream-dark text-ink text-left">
               <th className="px-3 py-2 font-semibold">Date</th>
               <th className="px-3 py-2 font-semibold">Source</th>
               <th className="px-3 py-2 font-semibold">Topic</th>

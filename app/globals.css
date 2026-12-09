@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdf6ee;
-  --foreground: #241b14;
+  --background: #ffffff;
+  --foreground: #041e42;
 }
 
 @theme inline {
@@ -11,28 +11,26 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Warm BrandJet-inspired sentiment-dashboard palette: cream canvas, amber/
-     orange accents, near-black ink sidebar/header -- still carries the NICE
-     / Ministry of Education identity (logo, labels), just re-skinned from
-     the formal navy/teal report palette into something livelier for a
-     screen dashboard. */
-  --color-ink: #1c1710;
-  --color-ink-light: #2b2319;
-  --color-cream: #fdf6ee;
-  --color-cream-dark: #f3e7d6;
+  /* NICE 2.0 palette: white canvas, navy ink, teal/green brand accents --
+     matched to the NICE AISHE prototype (nice-2-0-prototype.vercel.app)
+     color tokens and logo colors. */
+  --color-ink: #041e42;
+  --color-ink-light: #113259;
+  --color-cream: #ffffff;
+  --color-cream-dark: #f2f2f0;
   --color-card: #ffffff;
-  --color-amber: #ff7a3d;
-  --color-amber-dark: #e85d1f;
-  --color-amber-light: #ffb27a;
-  --color-rust: #c2410c;
-  --color-teal: #0e9488;
-  --color-divider: #ecdfca;
-  --color-muted: #8a7a68;
+  --color-amber: #26890d;
+  --color-amber-dark: #1b6509;
+  --color-amber-light: #43b02a;
+  --color-rust: #007680;
+  --color-teal: #004f59;
+  --color-divider: #d0d0ce;
+  --color-muted: #53565a;
 
-  --color-sent-positive: #0e9488;
-  --color-sent-negative: #e24a3b;
-  --color-sent-neutral: #b8a98c;
-  --color-sent-mixed: #ff7a3d;
+  --color-sent-positive: #009a44;
+  --color-sent-negative: #da291c;
+  --color-sent-neutral: #9dd4cf;
+  --color-sent-mixed: #00abab;
 }
 
 body {

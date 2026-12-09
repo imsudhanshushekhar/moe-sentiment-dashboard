@@ -4,10 +4,10 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import type { Kpis } from "@/lib/data";
 
 const COLORS: Record<string, string> = {
-  Positive: "#0E9488",
-  Negative: "#E24A3B",
-  Neutral: "#B8A98C",
-  Mixed: "#FF7A3D",
+  Positive: "#009A44",
+  Negative: "#DA291C",
+  Neutral: "#9DD4CF",
+  Mixed: "#00ABAB",
 };
 
 export default function SentimentDonut({ kpis }: { kpis: Kpis }) {
@@ -39,7 +39,7 @@ export default function SentimentDonut({ kpis }: { kpis: Kpis }) {
                 <Cell key={d.name} fill={COLORS[d.name]} />
               ))}
             </Pie>
-            <Tooltip contentStyle={{ fontSize: 12, borderRadius: 10, borderColor: "#ECDFCA" }} />
+            <Tooltip contentStyle={{ fontSize: 12, borderRadius: 10, borderColor: "#D0D0CE" }} />
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">

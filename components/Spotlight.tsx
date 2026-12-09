@@ -13,7 +13,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
   const kpis = computeKpis(posts);
 
   return (
-    <section className="rounded-2xl bg-ink text-cream shadow-sm overflow-hidden">
+    <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
       <div className="px-5 py-4 flex items-center justify-between bg-gradient-to-r from-rust to-amber">
         <div>
           <div className="text-xs uppercase tracking-wider text-white/80">Spotlight &middot; New Platform Launch</div>
@@ -25,14 +25,14 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-ink-light/60">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-divider">
         <Stat label="Items Tracked" value={kpis.total} />
         <Stat label="Issues Flagged" value={issues.length} tone="negative" />
         <Stat label="Avg. Sentiment" value={kpis.avgAll.toFixed(2)} tone={kpis.avgAll < 0 ? "negative" : "positive"} />
         <Stat label="Positive Coverage" value={kpis.bySentiment.positive} tone="positive" />
       </div>
 
-      <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-ink-light/60 bg-ink">
+      <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-divider bg-card">
         <div className="p-5">
           <h3 className="text-base font-semibold text-sent-negative mb-3 flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-sent-negative" /> Reported issues &amp; concerns ({issues.length})
@@ -43,10 +43,10 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
                 <div className="flex items-start gap-2">
                   <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
                   <div className="flex-1">
-                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-cream">
+                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-ink">
                       {p.text}
                     </HeadlineLink>
-                    <div className="text-xs text-cream/40 mt-0.5">
+                    <div className="text-xs text-muted mt-0.5">
                       {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
@@ -54,7 +54,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
               </li>
             ))}
             {issues.length === 0 && (
-              <li className="text-base text-cream/40">No issues flagged in the tracked window.</li>
+              <li className="text-base text-muted">No issues flagged in the tracked window.</li>
             )}
           </ul>
         </div>
@@ -68,10 +68,10 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
                 <div className="flex items-start gap-2">
                   <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
                   <div className="flex-1">
-                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-cream">
+                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-ink">
                       {p.text}
                     </HeadlineLink>
-                    <div className="text-xs text-cream/40 mt-0.5">
+                    <div className="text-xs text-muted mt-0.5">
                       {displaySource(p)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
@@ -86,10 +86,10 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
 }
 
 function Stat({ label, value, tone }: { label: string; value: string | number; tone?: "negative" | "positive" }) {
-  const color = tone === "negative" ? "text-sent-negative" : tone === "positive" ? "text-sent-positive" : "text-cream";
+  const color = tone === "negative" ? "text-sent-negative" : tone === "positive" ? "text-sent-positive" : "text-ink";
   return (
-    <div className="bg-ink px-5 py-3.5">
-      <div className="text-xs uppercase tracking-wide text-cream/45">{label}</div>
+    <div className="bg-card px-5 py-3.5">
+      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
     </div>
   );

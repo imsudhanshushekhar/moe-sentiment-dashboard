@@ -17,23 +17,23 @@ export default function TrendChart({ data }: { data: DayStat[] }) {
           <AreaChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
             <defs>
               <linearGradient id="amberFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FF7A3D" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#FF7A3D" stopOpacity={0} />
+                <stop offset="5%" stopColor="#007680" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="#007680" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#ECDFCA" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="date" tickFormatter={fmtDate} fontSize={11} stroke="#8A7A68" />
-            <YAxis domain={[-1, 1]} fontSize={11} stroke="#8A7A68" />
-            <ReferenceLine y={0} stroke="#ECDFCA" />
+            <CartesianGrid stroke="#D0D0CE" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={fmtDate} fontSize={11} stroke="#53565A" />
+            <YAxis domain={[-1, 1]} fontSize={11} stroke="#53565A" />
+            <ReferenceLine y={0} stroke="#D0D0CE" />
             <Tooltip
               labelFormatter={(d) => fmtDate(String(d))}
               formatter={(value, name) => [
                 typeof value === "number" ? value.toFixed(2) : String(value),
                 name === "avgScore" ? "Avg. sentiment" : String(name),
               ]}
-              contentStyle={{ fontSize: 12, borderRadius: 10, borderColor: "#ECDFCA" }}
+              contentStyle={{ fontSize: 12, borderRadius: 10, borderColor: "#D0D0CE" }}
             />
-            <Area type="monotone" dataKey="avgScore" stroke="#E85D1F" strokeWidth={2.5} fill="url(#amberFill)" dot={{ r: 3, fill: "#E85D1F" }} />
+            <Area type="monotone" dataKey="avgScore" stroke="#004F59" strokeWidth={2.5} fill="url(#amberFill)" dot={{ r: 3, fill: "#004F59" }} />
           </AreaChart>
         </ResponsiveContainer>
       )}
