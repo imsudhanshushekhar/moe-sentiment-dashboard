@@ -129,6 +129,14 @@ export function sortByDateDesc(posts: Post[]): Post[] {
   return [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
+/** Most negative sentiment first, then most positive last; same-score posts fall back to latest first. */
+export function sortBySeverity(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => {
+    if (a.sentimentScore !== b.sentimentScore) return a.sentimentScore - b.sentimentScore;
+    return new Date(b.date).getTime() - new Date(a.date).getTime();
+  });
+}
+
 export interface Kpis {
   total: number;
   education: number;

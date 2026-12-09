@@ -5,7 +5,7 @@ import type { Dataset, Post } from "@/lib/types";
 import {
   type RangeKey,
   filterByRange,
-  sortByDateDesc,
+  sortBySeverity,
   computeKpis,
   computeTrend,
   computeRegionBreakdown,
@@ -94,7 +94,7 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
     });
   }, [rangeFiltered, topicFilter, search]);
 
-  const sorted = useMemo(() => sortByDateDesc(filtered), [filtered]);
+  const sorted = useMemo(() => sortBySeverity(filtered), [filtered]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
   const trend = useMemo(() => computeTrend(filtered), [filtered]);
   const regions = useMemo(() => computeRegionBreakdown(filtered), [filtered]);
