@@ -16,6 +16,60 @@ export const TOPIC_LABELS: Record<string, string> = {
   non_education: "Non-Education",
 };
 
+const OUTLET_NAMES: Record<string, string> = {
+  "thehindu.com": "The Hindu",
+  "hindustantimes.com": "Hindustan Times",
+  "indiatoday.in": "India Today",
+  "indiatodayne.in": "India Today NE",
+  "timesofindia.com": "Times of India",
+  "economictimes.com": "Economic Times",
+  "educationtimes.com": "Education Times",
+  "deccanchronicle.com": "Deccan Chronicle",
+  "etgovernment.com": "ET Government",
+  "bweducation.com": "BW Education",
+  "bwhealthcareworld.com": "BW Healthcare World",
+  "jagranjosh.com": "Jagran Josh",
+  "dailyexcelsior.com": "Daily Excelsior",
+  "livemint.com": "LiveMint",
+  "telegraphindia.com": "The Telegraph India",
+  "newindianexpress.com": "The New Indian Express",
+  "etvbharat.com": "ETV Bharat",
+  "organiser.org": "Organiser",
+  "newsonair.gov.in": "News on AIR",
+  "ddnews.gov.in": "DD News",
+  "pib.gov.in": "PIB",
+  "lawtext.com": "LawText",
+  "hrrc.org": "HRRC",
+  "kotanotes.com": "Kota Notes",
+  "kota-notes.com": "Kota Notes",
+  "selectionway.com": "Selection Way",
+  "selection-way.com": "Selection Way",
+  "news.google.com": "Google News",
+  "youtube.com": "YouTube",
+  "www.youtube.com": "YouTube",
+};
+
+export function outletLabel(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (OUTLET_NAMES[host]) return OUTLET_NAMES[host];
+    const name = host.split(".")[0];
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  } catch {
+    return null;
+  }
+}
+
+/** Human-readable source label: the actual outlet name for news posts, falling back to the source category. */
+export function displaySource(p: Post): string {
+  if (p.source === "news") {
+    const label = outletLabel(p.url);
+    if (label) return label;
+  }
+  return p.source.toUpperCase();
+}
+
 export function topicLabel(topic: string): string {
   return TOPIC_LABELS[topic] ?? topic.replace(/_/g, " ");
 }

@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, topicLabel } from "@/lib/data";
+import { computeKpis, topicLabel, displaySource } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -47,7 +47,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
                       {p.text}
                     </HeadlineLink>
                     <div className="text-[11px] text-cream/40 mt-0.5">
-                      {p.source.toUpperCase()} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
+                      {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
                 </div>
@@ -72,7 +72,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
                       {p.text}
                     </HeadlineLink>
                     <div className="text-[11px] text-cream/40 mt-0.5">
-                      {p.source.toUpperCase()} &middot; {fmtDate(p.date)}
+                      {displaySource(p)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
                 </div>

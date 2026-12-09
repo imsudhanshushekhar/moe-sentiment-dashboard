@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Post } from "@/lib/types";
-import { topicLabel } from "@/lib/data";
+import { topicLabel, displaySource } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -58,7 +58,7 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
             {shown.map((p) => (
               <tr key={p.id} className="border-b border-divider last:border-0 hover:bg-cream/70">
                 <td className="px-3 py-2 whitespace-nowrap text-muted">{fmtDate(p.date)}</td>
-                <td className="px-3 py-2 whitespace-nowrap capitalize">{p.source}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{displaySource(p)}</td>
                 <td className="px-3 py-2 whitespace-nowrap">{topicLabel(p.topic)}</td>
                 <td className="px-3 py-2 max-w-md">
                   <HeadlineLink url={p.url} className="text-ink font-medium">

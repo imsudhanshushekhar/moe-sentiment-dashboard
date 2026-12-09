@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { topicLabel } from "@/lib/data";
+import { topicLabel, displaySource } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -24,7 +24,7 @@ export default function AlertsPanel({ posts }: { posts: Post[] }) {
                   {p.text}
                 </HeadlineLink>
                 <div className="text-[11px] text-muted mt-0.5">
-                  {p.source.toUpperCase()} &middot; {topicLabel(p.topic)}
+                  {displaySource(p)} &middot; {topicLabel(p.topic)}
                   {p.region ? ` · ${p.region}` : ""} &middot; {fmtDate(p.date)}
                 </div>
               </div>
