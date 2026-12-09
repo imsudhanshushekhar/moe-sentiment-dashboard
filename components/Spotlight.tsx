@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, topicLabel, displaySource } from "@/lib/data";
+import { computeKpis, topicLabel, displaySource, sentimentPhrase } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -7,46 +7,60 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 }
 
+const SEGMENT_COLORS: Record<string, string> = {
+  positive: "#009A44",
+  negative: "#DA291C",
+  neutral: "#9DD4CF",
+  mixed: "#00ABAB",
+};
+
 export default function Spotlight({ posts }: { posts: Post[] }) {
   const issues = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative");
   const other = posts.filter((p) => !issues.includes(p));
   const kpis = computeKpis(posts);
+  const total = Math.max(1, kpis.total);
 
   return (
     <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
-      <div className="px-5 py-4 flex items-center justify-between bg-gradient-to-r from-rust to-amber">
-        <div>
-          <div className="text-xs uppercase tracking-wider text-white/80">Spotlight &middot; New Platform Launch</div>
-          <h2 className="text-xl font-bold text-white">Exam Prep Karo</h2>
+      <div className="px-4 py-2 flex items-center justify-between bg-gradient-to-r from-rust to-amber">
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-base font-bold text-white">Exam Prep Karo</h2>
+          <span className="text-[10px] uppercase tracking-wider text-white/80">Spotlight &middot; New Platform Launch</span>
         </div>
-        <div className="text-right text-sm text-white/90">
-          <div>Launched 4 Dec 2026</div>
-          <div className="font-mono">examprepkaro.education.gov.in</div>
-        </div>
+        <div className="text-right text-[11px] text-white/90 font-mono">examprepkaro.education.gov.in &middot; 4 Dec 2026</div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-divider">
-        <Stat label="Items Tracked" value={kpis.total} />
-        <Stat label="Issues Flagged" value={issues.length} tone="negative" />
-        <Stat label="Avg. Sentiment" value={kpis.avgAll.toFixed(2)} tone={kpis.avgAll < 0 ? "negative" : "positive"} />
-        <Stat label="Positive Coverage" value={kpis.bySentiment.positive} tone="positive" />
+      <div className="px-4 py-2.5 border-b border-divider flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span className="text-ink"><b>{kpis.total}</b> <span className="text-muted">tracked</span></span>
+        <span className="text-sent-negative"><b>{issues.length}</b> <span className="text-muted">issues</span></span>
+        <span className={kpis.avgAll < 0 ? "text-sent-negative" : "text-sent-positive"}>
+          <b>{sentimentPhrase(kpis.avgAll)}</b> <span className="text-muted">overall</span>
+        </span>
+        <span className="text-sent-positive"><b>{kpis.bySentiment.positive}</b> <span className="text-muted">positive</span></span>
+        <div className="ml-auto flex h-2 w-40 overflow-hidden rounded-full bg-cream-dark" title="Sentiment mix">
+          {(["positive", "neutral", "mixed", "negative"] as const).map((label) => {
+            const n = kpis.bySentiment[label] ?? 0;
+            if (n === 0) return null;
+            return <div key={label} style={{ width: `${(n / total) * 100}%`, backgroundColor: SEGMENT_COLORS[label] }} />;
+          })}
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-divider bg-card">
-        <div className="p-5">
-          <h3 className="text-base font-semibold text-sent-negative mb-3 flex items-center gap-1.5">
+        <div className="p-3">
+          <h3 className="text-sm font-semibold text-sent-negative mb-1.5 flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-sent-negative" /> Reported issues &amp; concerns ({issues.length})
           </h3>
-          <ul className="space-y-3">
-            {issues.slice(0, 8).map((p) => (
-              <li key={p.id} className="text-base">
-                <div className="flex items-start gap-2">
+          <ul className="divide-y divide-divider/60 max-h-72 overflow-y-auto pr-1">
+            {issues.slice(0, 20).map((p) => (
+              <li key={p.id} className="py-1.5 text-sm">
+                <div className="flex items-start gap-1.5">
                   <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
-                  <div className="flex-1">
-                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-ink">
+                  <div className="flex-1 min-w-0">
+                    <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
                       {p.text}
                     </HeadlineLink>
-                    <div className="text-xs text-muted mt-0.5">
+                    <div className="text-[11px] text-muted mt-0.5">
                       {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
@@ -54,24 +68,24 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
               </li>
             ))}
             {issues.length === 0 && (
-              <li className="text-base text-muted">No issues flagged in the tracked window.</li>
+              <li className="py-2 text-sm text-muted">No issues flagged in the tracked window.</li>
             )}
           </ul>
         </div>
-        <div className="p-5">
-          <h3 className="text-base font-semibold text-amber mb-3 flex items-center gap-1.5">
+        <div className="p-3">
+          <h3 className="text-sm font-semibold text-amber mb-1.5 flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-amber" /> Launch coverage &amp; usage guidance ({other.length})
           </h3>
-          <ul className="space-y-3">
-            {other.slice(0, 8).map((p) => (
-              <li key={p.id} className="text-base">
-                <div className="flex items-start gap-2">
+          <ul className="divide-y divide-divider/60 max-h-72 overflow-y-auto pr-1">
+            {other.slice(0, 20).map((p) => (
+              <li key={p.id} className="py-1.5 text-sm">
+                <div className="flex items-start gap-1.5">
                   <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
-                  <div className="flex-1">
-                    <HeadlineLink url={p.url} className="text-[15px] leading-snug text-ink">
+                  <div className="flex-1 min-w-0">
+                    <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
                       {p.text}
                     </HeadlineLink>
-                    <div className="text-xs text-muted mt-0.5">
+                    <div className="text-[11px] text-muted mt-0.5">
                       {displaySource(p)} &middot; {fmtDate(p.date)}
                     </div>
                   </div>
@@ -82,15 +96,5 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function Stat({ label, value, tone }: { label: string; value: string | number; tone?: "negative" | "positive" }) {
-  const color = tone === "negative" ? "text-sent-negative" : tone === "positive" ? "text-sent-positive" : "text-ink";
-  return (
-    <div className="bg-card px-5 py-3.5">
-      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
-      <div className={`text-2xl font-bold ${color}`}>{value}</div>
-    </div>
   );
 }

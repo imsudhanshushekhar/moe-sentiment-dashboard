@@ -13,8 +13,7 @@ export default function SentimentPill({ label, score }: { label: SentimentLabel;
       className={`shrink-0 mt-0.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${STYLES[label]}`}
       title={`Sentiment score ${score.toFixed(2)}`}
     >
-      {label} {score > 0 ? "+" : ""}
-      {score.toFixed(1)}
+      {label}
     </span>
   );
 }

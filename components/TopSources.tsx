@@ -1,4 +1,5 @@
 import type { OutletStat } from "@/lib/data";
+import { sentimentPhrase } from "@/lib/data";
 
 export default function TopSources({ data }: { data: OutletStat[] }) {
   const top = data.slice(0, 8);
@@ -19,10 +20,7 @@ export default function TopSources({ data }: { data: OutletStat[] }) {
                   <span className="text-ink font-medium truncate">{o.outlet}</span>
                   <span className="flex items-center gap-2 shrink-0">
                     <span className="text-muted">{o.count}</span>
-                    <span className={`text-xs font-semibold ${tone}`}>
-                      {o.avgScore >= 0 ? "+" : ""}
-                      {o.avgScore.toFixed(2)}
-                    </span>
+                    <span className={`text-xs font-semibold ${tone}`}>{sentimentPhrase(o.avgScore)}</span>
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full bg-cream-dark overflow-hidden">

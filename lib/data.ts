@@ -61,13 +61,20 @@ export function outletLabel(url: string | null): string | null {
   }
 }
 
+const SOURCE_CATEGORY_LABELS: Record<string, string> = {
+  news: "News",
+  youtube: "YouTube",
+  reddit: "Reddit",
+  twitter: "Twitter/X",
+};
+
 /** Human-readable source label: the actual outlet name for news posts, falling back to the source category. */
 export function displaySource(p: Post): string {
   if (p.source === "news") {
     const label = outletLabel(p.url);
     if (label) return label;
   }
-  return p.source.toUpperCase();
+  return SOURCE_CATEGORY_LABELS[p.source] ?? p.source;
 }
 
 export function topicLabel(topic: string): string {
@@ -170,6 +177,15 @@ export function computeTrend(posts: Post[]): DayStat[] {
 
 export function mostNegative(posts: Post[], n: number): Post[] {
   return [...posts].sort((a, b) => a.sentimentScore - b.sentimentScore).slice(0, n);
+}
+
+/** Human-readable sentiment intensity, in place of a bare -1..1 score. */
+export function sentimentPhrase(score: number): string {
+  if (score >= 0.5) return "Very positive";
+  if (score >= 0.15) return "Positive";
+  if (score > -0.15) return "Neutral";
+  if (score > -0.5) return "Negative";
+  return "Very negative";
 }
 
 export interface RegionStat {
