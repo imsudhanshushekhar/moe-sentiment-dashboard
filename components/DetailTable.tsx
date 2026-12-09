@@ -19,14 +19,15 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
 
   return (
     <div className="rounded-xl border border-divider bg-card shadow-sm overflow-hidden">
-      <div className="px-4 py-2.5 border-b border-divider flex items-center justify-between">
+      <div className="px-4 py-2.5 border-b border-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-ink">
           News &amp; Video Coverage ({posts.length}){" "}
-          <span className="font-normal text-muted">
+          <span className="hidden sm:inline font-normal text-muted">
             &middot; latest date first, most negative to positive within each day &middot; click a headline to view the source &middot; social media (Reddit) tracked under Top Sources
           </span>
+          <span className="sm:hidden block font-normal text-xs text-muted mt-0.5">Latest first &middot; most negative to positive per day</span>
         </h3>
-        <div className="flex items-center gap-2 text-sm text-muted">
+        <div className="flex items-center gap-2 text-sm text-muted shrink-0">
           <button
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={page === 0}
@@ -46,7 +47,29 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
           </button>
         </div>
       </div>
-      <div className="overflow-x-auto">
+
+      {/* Card list on narrow screens -- a 5-column table doesn't fit a phone width. */}
+      <ul className="sm:hidden divide-y divide-divider">
+        {shown.map((p) => (
+          <li key={p.id} className="px-4 py-3">
+            <div className="flex items-start gap-2">
+              <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
+              <div className="flex-1 min-w-0">
+                <HeadlineLink url={p.url} className="text-ink font-medium text-sm leading-snug">
+                  {p.text}
+                </HeadlineLink>
+                <div className="text-xs text-muted mt-1">
+                  {fmtDate(p.date)} &middot; {displaySource(p)} &middot; {topicLabel(p.topic)}
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+        {shown.length === 0 && <li className="px-4 py-8 text-center text-muted text-sm">No posts in this range.</li>}
+      </ul>
+
+      {/* Table on sm+ screens. */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-cream-dark text-ink text-left">

@@ -23,12 +23,12 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
 
   return (
     <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
-      <div className="px-4 py-2 flex items-center justify-between bg-gradient-to-r from-rust to-amber">
-        <div className="flex items-baseline gap-2">
+      <div className="px-4 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 bg-gradient-to-r from-rust to-amber">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <h2 className="text-base font-bold text-white">Exam Prep Karo</h2>
           <span className="text-[10px] uppercase tracking-wider text-white/80">Spotlight &middot; New Platform Launch</span>
         </div>
-        <div className="text-right text-[11px] text-white/90 font-mono">examprepkaro.education.gov.in &middot; 4 Dec 2026</div>
+        <div className="text-left sm:text-right text-[11px] text-white/90 font-mono truncate">examprepkaro.education.gov.in &middot; 4 Dec 2026</div>
       </div>
 
       <div className="px-4 py-2.5 border-b border-divider flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
