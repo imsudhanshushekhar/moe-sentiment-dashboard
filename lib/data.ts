@@ -1,0 +1,159 @@
+import rawData from "@/data/posts.json";
+import type { Dataset, Post, SentimentLabel } from "@/lib/types";
+
+const dataset = rawData as Dataset;
+
+export const TOPIC_LABELS: Record<string, string> = {
+  nep_curriculum: "NEP / Curriculum",
+  exams_admissions: "Exams & Admissions",
+  aicte_ugc_policy: "AICTE / UGC Policy",
+  infrastructure_access: "Infrastructure & Access",
+  scholarships_fees: "Scholarships & Fees",
+  integrity_malpractice: "Integrity & Malpractice",
+  student_wellbeing_mental_health: "Student Wellbeing & Mental Health",
+  digital_platform_issues: "Digital Platform Issues",
+  other_education: "Other Education",
+  non_education: "Non-Education",
+};
+
+export function topicLabel(topic: string): string {
+  return TOPIC_LABELS[topic] ?? topic.replace(/_/g, " ");
+}
+
+export function getAllPosts(): Post[] {
+  return dataset.posts;
+}
+
+export function isExamPrepKaro(p: Post): boolean {
+  return p.keyword.toLowerCase().includes("exam prep karo") || p.keyword.toLowerCase().includes("examprepkaro");
+}
+
+export function getExamPrepKaroPosts(): Post[] {
+  return dataset.posts
+    .filter(isExamPrepKaro)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+/** Monday 00:00:00 local time of the week containing `d` (Sunday counts as the end of the prior week). */
+export function startOfWeek(d: Date): Date {
+  const date = new Date(d);
+  const day = date.getDay(); // 0=Sun..6=Sat
+  const diff = day === 0 ? 6 : day - 1; // days since Monday
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - diff);
+  return date;
+}
+
+export function startOfDay(d: Date): Date {
+  const date = new Date(d);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+export type RangeKey = "today" | "week" | "month" | "all";
+
+export function filterByRange(posts: Post[], range: RangeKey, now: Date = new Date()): Post[] {
+  if (range === "all") return posts;
+  let from: Date;
+  if (range === "today") from = startOfDay(now);
+  else if (range === "week") from = startOfWeek(now);
+  else {
+    from = new Date(now);
+    from.setDate(from.getDate() - 30);
+  }
+  return posts.filter((p) => new Date(p.date).getTime() >= from.getTime());
+}
+
+export function sortByDateDesc(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export interface Kpis {
+  total: number;
+  education: number;
+  general: number;
+  avgAll: number;
+  avgEducation: number;
+  bySentiment: Record<SentimentLabel, number>;
+}
+
+export function computeKpis(posts: Post[]): Kpis {
+  const total = posts.length;
+  const education = posts.filter((p) => p.isEducation);
+  const general = posts.filter((p) => !p.isEducation);
+  const avg = (arr: Post[]) => (arr.length ? arr.reduce((s, p) => s + p.sentimentScore, 0) / arr.length : 0);
+  const bySentiment: Record<SentimentLabel, number> = { positive: 0, negative: 0, neutral: 0, mixed: 0 };
+  for (const p of posts) bySentiment[p.sentimentLabel] = (bySentiment[p.sentimentLabel] ?? 0) + 1;
+  return {
+    total,
+    education: education.length,
+    general: general.length,
+    avgAll: avg(posts),
+    avgEducation: avg(education),
+    bySentiment,
+  };
+}
+
+export interface TopicStat {
+  topic: string;
+  label: string;
+  count: number;
+  avgScore: number;
+}
+
+export function computeTopicBreakdown(posts: Post[]): TopicStat[] {
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const p of posts) {
+    const cur = map.get(p.topic) ?? { sum: 0, count: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    map.set(p.topic, cur);
+  }
+  return Array.from(map.entries())
+    .map(([topic, { sum, count }]) => ({ topic, label: topicLabel(topic), count, avgScore: sum / count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export interface SourceStat {
+  source: string;
+  positive: number;
+  negative: number;
+  neutral: number;
+  mixed: number;
+  total: number;
+}
+
+export function computeSourceBreakdown(posts: Post[]): SourceStat[] {
+  const map = new Map<string, SourceStat>();
+  for (const p of posts) {
+    const cur = map.get(p.source) ?? { source: p.source, positive: 0, negative: 0, neutral: 0, mixed: 0, total: 0 };
+    cur[p.sentimentLabel] += 1;
+    cur.total += 1;
+    map.set(p.source, cur);
+  }
+  return Array.from(map.values()).sort((a, b) => b.total - a.total);
+}
+
+export interface DayStat {
+  date: string;
+  avgScore: number;
+  count: number;
+}
+
+export function computeTrend(posts: Post[]): DayStat[] {
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const p of posts) {
+    const day = p.date.slice(0, 10);
+    const cur = map.get(day) ?? { sum: 0, count: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    map.set(day, cur);
+  }
+  return Array.from(map.entries())
+    .map(([date, { sum, count }]) => ({ date, avgScore: sum / count, count }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function mostNegative(posts: Post[], n: number): Post[] {
+  return [...posts].sort((a, b) => a.sentimentScore - b.sentimentScore).slice(0, n);
+}

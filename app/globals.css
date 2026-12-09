@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fdf6ee;
+  --foreground: #241b14;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Warm BrandJet-inspired sentiment-dashboard palette: cream canvas, amber/
+     orange accents, near-black ink sidebar/header -- still carries the NICE
+     / Ministry of Education identity (logo, labels), just re-skinned from
+     the formal navy/teal report palette into something livelier for a
+     screen dashboard. */
+  --color-ink: #1c1710;
+  --color-ink-light: #2b2319;
+  --color-cream: #fdf6ee;
+  --color-cream-dark: #f3e7d6;
+  --color-card: #ffffff;
+  --color-amber: #ff7a3d;
+  --color-amber-dark: #e85d1f;
+  --color-amber-light: #ffb27a;
+  --color-rust: #c2410c;
+  --color-teal: #0e9488;
+  --color-divider: #ecdfca;
+  --color-muted: #8a7a68;
+
+  --color-sent-positive: #0e9488;
+  --color-sent-negative: #e24a3b;
+  --color-sent-neutral: #b8a98c;
+  --color-sent-mixed: #ff7a3d;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--color-amber);
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-amber-light);
+  border-radius: 999px;
+}

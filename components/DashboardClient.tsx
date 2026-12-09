@@ -1,0 +1,171 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Dataset, Post } from "@/lib/types";
+import {
+  type RangeKey,
+  filterByRange,
+  sortByDateDesc,
+  computeKpis,
+  computeTopicBreakdown,
+  computeSourceBreakdown,
+  computeTrend,
+  mostNegative,
+  isExamPrepKaro,
+  topicLabel,
+} from "@/lib/data";
+import RangeFilter from "@/components/RangeFilter";
+import KpiRow from "@/components/KpiRow";
+import TrendChart from "@/components/TrendChart";
+import SentimentDonut from "@/components/SentimentDonut";
+import TopicBreakdown from "@/components/TopicBreakdown";
+import SourceBreakdown from "@/components/SourceBreakdown";
+import AlertsPanel from "@/components/AlertsPanel";
+import DetailTable from "@/components/DetailTable";
+
+export default function DashboardClient({ posts }: { posts: Post[] }) {
+  const [range, setRange] = useState<RangeKey>("week");
+  const [search, setSearch] = useState("");
+  const [topicFilter, setTopicFilter] = useState("");
+  const [livePosts, setLivePosts] = useState<Post[] | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
+
+  const sourcePosts = livePosts ?? posts;
+
+  const rangeFiltered = useMemo(() => filterByRange(sourcePosts, range), [sourcePosts, range]);
+
+  const topicOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const p of rangeFiltered) if (!seen.has(p.topic)) seen.set(p.topic, topicLabel(p.topic));
+    return Array.from(seen.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [rangeFiltered]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rangeFiltered.filter((p) => {
+      if (topicFilter && p.topic !== topicFilter) return false;
+      if (!q) return true;
+      const haystack = `${p.text} ${p.source} ${p.keyword} ${p.region ?? ""}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [rangeFiltered, topicFilter, search]);
+
+  const sorted = useMemo(() => sortByDateDesc(filtered), [filtered]);
+  const kpis = useMemo(() => computeKpis(filtered), [filtered]);
+  const topics = useMemo(() => computeTopicBreakdown(filtered), [filtered]);
+  const sources = useMemo(() => computeSourceBreakdown(filtered), [filtered]);
+  const trend = useMemo(() => computeTrend(filtered), [filtered]);
+  const alerts = useMemo(() => mostNegative(filtered, 12), [filtered]);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    setRefreshError(null);
+    try {
+      const res = await fetch("/data/posts.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data: Dataset = await res.json();
+      setLivePosts(data.posts.filter((p) => !isExamPrepKaro(p)));
+      setLastUpdated(data.generatedAt);
+    } catch {
+      setRefreshError("Couldn't fetch the latest data. Showing the last loaded data.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  function handleClear() {
+    setSearch("");
+    setTopicFilter("");
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-ink">General Monitoring</h2>
+          <p className="text-xs text-muted">
+            Latest news &amp; trending items first. Default view: this week (Monday onwards).
+            {lastUpdated && (
+              <span className="ml-1.5">
+                &middot; Updated {new Date(lastUpdated).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+              </span>
+            )}
+          </p>
+        </div>
+        <RangeFilter value={range} onChange={setRange} />
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="flex-1 min-w-0">
+          <label htmlFor="dashboard-search" className="sr-only">
+            Search posts
+          </label>
+          <input
+            id="dashboard-search"
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search headlines, source, keyword, region..."
+            className="w-full rounded-xl border border-divider bg-card px-3.5 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+          />
+        </div>
+        <div>
+          <label htmlFor="dashboard-topic" className="sr-only">
+            Filter by topic
+          </label>
+          <select
+            id="dashboard-topic"
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            className="rounded-xl border border-divider bg-card px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+          >
+            <option value="">All topics</option>
+            {topicOptions.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {(search || topicFilter) && (
+          <button
+            onClick={handleClear}
+            className="rounded-xl border border-divider bg-card px-3 py-2 text-sm text-muted shadow-sm hover:bg-cream-dark"
+          >
+            Clear
+          </button>
+        )}
+        <button
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-dark disabled:opacity-60"
+        >
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </button>
+      </div>
+      {refreshError && <p className="text-xs text-sent-negative">{refreshError}</p>}
+
+      <KpiRow kpis={kpis} />
+
+      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+        <div className="lg:col-span-2">
+          <TrendChart data={trend} />
+        </div>
+        <SentimentDonut kpis={kpis} />
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+        <TopicBreakdown data={topics.slice(0, 6)} />
+        <div className="lg:col-span-2">
+          <SourceBreakdown data={sources} />
+        </div>
+      </div>
+
+      <AlertsPanel posts={alerts} />
+
+      <DetailTable posts={sorted} />
+    </div>
+  );
+}
