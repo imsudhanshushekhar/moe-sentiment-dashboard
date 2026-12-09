@@ -7,13 +7,13 @@ export default function Header() {
             N
           </div>
           <div className="leading-tight">
-            <div className="text-[11px] uppercase tracking-wider text-cream/55">
+            <div className="text-xs uppercase tracking-wider text-cream/55">
               Ministry of Education &middot; Government of India
             </div>
             <div className="text-[15px] font-semibold tracking-tight">NICE Public Sentiment Dashboard</div>
           </div>
         </div>
-        <div className="ml-auto flex items-center gap-2 text-[11px] text-cream/50">
+        <div className="ml-auto flex items-center gap-2 text-xs text-cream/50">
           <span className="hidden sm:inline">National Insight Center of Education</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-light px-2.5 py-1 text-cream/80">
             <span className="h-1.5 w-1.5 rounded-full bg-amber animate-pulse" />

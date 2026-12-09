@@ -20,10 +20,10 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
   return (
     <div className="rounded-xl border border-divider bg-card shadow-sm overflow-hidden">
       <div className="px-4 py-2.5 border-b border-divider flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-ink">
+        <h3 className="text-base font-semibold text-ink">
           All Posts ({posts.length}) <span className="font-normal text-muted">&middot; click a headline to view the source</span>
         </h3>
-        <div className="flex items-center gap-2 text-xs text-muted">
+        <div className="flex items-center gap-2 text-sm text-muted">
           <button
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={page === 0}
@@ -44,7 +44,7 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="w-full text-sm">
           <thead>
             <tr className="bg-ink text-cream text-left">
               <th className="px-3 py-2 font-semibold">Date</th>

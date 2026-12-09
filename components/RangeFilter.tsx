@@ -16,7 +16,7 @@ export default function RangeFilter({ value, onChange }: { value: RangeKey; onCh
         <button
           key={o.key}
           onClick={() => onChange(o.key)}
-          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
             value === o.key ? "bg-amber text-white shadow-sm" : "text-muted hover:bg-cream-dark"
           }`}
         >

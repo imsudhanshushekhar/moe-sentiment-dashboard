@@ -3,13 +3,13 @@ import type { SourceStat } from "@/lib/data";
 export default function SourceBreakdown({ data }: { data: SourceStat[] }) {
   return (
     <div className="rounded-xl border border-divider bg-card p-4 shadow-sm h-full">
-      <h3 className="text-sm font-semibold text-ink mb-3">By Source</h3>
+      <h3 className="text-base font-semibold text-ink mb-3">By Source</h3>
       <div className="space-y-3">
         {data.map((s) => {
           const total = s.total || 1;
           const seg = (n: number) => `${(n / total) * 100}%`;
           return (
-            <div key={s.source} className="text-xs">
+            <div key={s.source} className="text-sm">
               <div className="flex justify-between mb-1">
                 <span className="text-ink font-medium capitalize">{s.source}</span>
                 <span className="text-muted">{s.total}</span>
@@ -22,9 +22,9 @@ export default function SourceBreakdown({ data }: { data: SourceStat[] }) {
             </div>
           );
         })}
-        {data.length === 0 && <p className="text-sm text-muted">No data in this range.</p>}
+        {data.length === 0 && <p className="text-base text-muted">No data in this range.</p>}
       </div>
-      <div className="flex gap-3 mt-3 text-[10px] text-muted">
+      <div className="flex gap-3 mt-3 text-[11px] text-muted">
         <Legend color="bg-sent-positive" label="Positive" />
         <Legend color="bg-sent-mixed" label="Neutral/Mixed" />
         <Legend color="bg-sent-negative" label="Negative" />

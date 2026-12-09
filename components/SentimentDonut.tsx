@@ -22,7 +22,7 @@ export default function SentimentDonut({ kpis }: { kpis: Kpis }) {
 
   return (
     <div className="rounded-xl border border-divider bg-card p-4 shadow-sm h-full flex flex-col">
-      <h3 className="text-sm font-semibold text-ink mb-1">Sentiment Mix</h3>
+      <h3 className="text-base font-semibold text-ink mb-1">Sentiment Mix</h3>
       <div className="relative flex-1 min-h-[180px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -44,10 +44,10 @@ export default function SentimentDonut({ kpis }: { kpis: Kpis }) {
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-3xl leading-none">{moodEmoji}</span>
-          <span className="text-xs text-muted mt-1">{kpis.avgAll >= 0 ? "+" : ""}{kpis.avgAll.toFixed(2)}</span>
+          <span className="text-sm text-muted mt-1">{kpis.avgAll >= 0 ? "+" : ""}{kpis.avgAll.toFixed(2)}</span>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 text-[11px] text-muted">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 text-xs text-muted">
         {data.map((d) => (
           <span key={d.name} className="flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full" style={{ background: COLORS[d.name] }} />

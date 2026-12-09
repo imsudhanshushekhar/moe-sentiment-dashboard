@@ -9,9 +9,9 @@ export default function TrendChart({ data }: { data: DayStat[] }) {
 
   return (
     <div className="rounded-xl border border-divider bg-card p-4 shadow-sm h-full">
-      <h3 className="text-sm font-semibold text-ink mb-3">Sentiment Trend</h3>
+      <h3 className="text-base font-semibold text-ink mb-3">Sentiment Trend</h3>
       {data.length === 0 ? (
-        <p className="text-sm text-muted py-10 text-center">No data in this range.</p>
+        <p className="text-base text-muted py-10 text-center">No data in this range.</p>
       ) : (
         <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>

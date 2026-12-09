@@ -85,7 +85,7 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-ink">General Monitoring</h2>
-          <p className="text-xs text-muted">
+          <p className="text-sm text-muted">
             Latest news &amp; trending items first. Default view: this week (Monday onwards).
             {lastUpdated && (
               <span className="ml-1.5">
@@ -108,7 +108,7 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search headlines, source, keyword, region..."
-            className="w-full rounded-xl border border-divider bg-card px-3.5 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+            className="w-full rounded-xl border border-divider bg-card px-3.5 py-2 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
           />
         </div>
         <div>
@@ -119,7 +119,7 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
             id="dashboard-topic"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value)}
-            className="rounded-xl border border-divider bg-card px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
+            className="rounded-xl border border-divider bg-card px-3 py-2 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-amber/40"
           >
             <option value="">All topics</option>
             {topicOptions.map(([value, label]) => (
@@ -132,7 +132,7 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
         {(search || topicFilter) && (
           <button
             onClick={handleClear}
-            className="rounded-xl border border-divider bg-card px-3 py-2 text-sm text-muted shadow-sm hover:bg-cream-dark"
+            className="rounded-xl border border-divider bg-card px-3 py-2 text-base text-muted shadow-sm hover:bg-cream-dark"
           >
             Clear
           </button>
@@ -140,12 +140,12 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-dark disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-amber px-3.5 py-2 text-base font-medium text-white shadow-sm hover:bg-amber-dark disabled:opacity-60"
         >
           {refreshing ? "Refreshing..." : "Refresh"}
         </button>
       </div>
-      {refreshError && <p className="text-xs text-sent-negative">{refreshError}</p>}
+      {refreshError && <p className="text-sm text-sent-negative">{refreshError}</p>}
 
       <KpiRow kpis={kpis} />
 
