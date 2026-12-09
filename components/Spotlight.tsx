@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, topicLabel, displaySource, sentimentPhrase } from "@/lib/data";
+import { computeKpis, topicLabel, displaySource, sentimentPhrase, sortBySeverity } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -15,8 +15,9 @@ const SEGMENT_COLORS: Record<string, string> = {
 };
 
 export default function Spotlight({ posts }: { posts: Post[] }) {
-  const issues = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative");
-  const other = posts.filter((p) => !issues.includes(p));
+  const issues = sortBySeverity(posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative"));
+  const issueIds = new Set(issues.map((p) => p.id));
+  const other = sortBySeverity(posts.filter((p) => !issueIds.has(p.id)));
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
 
