@@ -94,12 +94,18 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
     });
   }, [rangeFiltered, topicFilter, search]);
 
-  const sorted = useMemo(() => sortBySeverity(filtered), [filtered]);
+  // News & YouTube coverage only -- raw social posts (Reddit) read as casual
+  // chatter, not newsroom-style headlines, so they're kept out of the
+  // headline feed/alerts here but still counted everywhere else (KPIs,
+  // trend, regions, Top Sources) so Reddit's presence is still visible.
+  const headlineFeed = useMemo(() => filtered.filter((p) => p.source !== "reddit"), [filtered]);
+
+  const sorted = useMemo(() => sortBySeverity(headlineFeed), [headlineFeed]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
   const trend = useMemo(() => computeTrend(filtered), [filtered]);
   const regions = useMemo(() => computeRegionBreakdown(filtered), [filtered]);
   const outlets = useMemo(() => computeOutletBreakdown(filtered), [filtered]);
-  const alerts = useMemo(() => mostNegative(filtered, 12), [filtered]);
+  const alerts = useMemo(() => mostNegative(headlineFeed, 12), [headlineFeed]);
 
   async function handleRefresh() {
     setRefreshing(true);

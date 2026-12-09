@@ -21,8 +21,10 @@ export default function DetailTable({ posts }: { posts: Post[] }) {
     <div className="rounded-xl border border-divider bg-card shadow-sm overflow-hidden">
       <div className="px-4 py-2.5 border-b border-divider flex items-center justify-between">
         <h3 className="text-base font-semibold text-ink">
-          All Posts ({posts.length}){" "}
-          <span className="font-normal text-muted">&middot; most negative first &middot; click a headline to view the source</span>
+          News &amp; Video Coverage ({posts.length}){" "}
+          <span className="font-normal text-muted">
+            &middot; most negative first &middot; click a headline to view the source &middot; social media (Reddit) tracked under Top Sources
+          </span>
         </h3>
         <div className="flex items-center gap-2 text-sm text-muted">
           <button
