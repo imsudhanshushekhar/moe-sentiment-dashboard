@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dataset, Post } from "@/lib/types";
 import {
   type RangeKey,
@@ -8,6 +8,8 @@ import {
   sortByDateDesc,
   computeKpis,
   computeTrend,
+  computeRegionBreakdown,
+  computeOutletBreakdown,
   mostNegative,
   isExamPrepKaro,
   topicLabel,
@@ -16,8 +18,26 @@ import RangeFilter from "@/components/RangeFilter";
 import KpiRow from "@/components/KpiRow";
 import TrendChart from "@/components/TrendChart";
 import SentimentDonut from "@/components/SentimentDonut";
+import RegionHeatmap from "@/components/RegionHeatmap";
+import TopSources from "@/components/TopSources";
 import AlertsPanel from "@/components/AlertsPanel";
 import DetailTable from "@/components/DetailTable";
+
+// Daily auto-sync runs on a scheduled task at 6:00 AM IST (scrape -> classify
+// -> export -> push), independent of anyone having this page open.
+const AUTO_SYNC_HOUR_IST = 6;
+
+function nextAutoSyncEta(): string {
+  const IST_OFFSET_MS = (5 * 60 + 30) * 60000;
+  const nowIst = new Date(Date.now() + IST_OFFSET_MS);
+  const target = new Date(nowIst);
+  target.setUTCHours(AUTO_SYNC_HOUR_IST, 0, 0, 0);
+  if (target.getTime() <= nowIst.getTime()) target.setUTCDate(target.getUTCDate() + 1);
+  const diffMs = target.getTime() - nowIst.getTime();
+  const diffH = Math.floor(diffMs / 3600000);
+  const diffM = Math.round((diffMs % 3600000) / 60000);
+  return `~${diffH}h ${diffM}m`;
+}
 
 export default function DashboardClient({ posts }: { posts: Post[] }) {
   const [range, setRange] = useState<RangeKey>("week");
@@ -27,6 +47,30 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [syncEta, setSyncEta] = useState<string | null>(null);
+  const lastCountRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    // Computed client-side only (depends on the viewer's real-time clock) --
+    // avoids a server/client hydration mismatch from a build-time value.
+    setSyncEta(nextAutoSyncEta());
+    const t = setInterval(() => setSyncEta(nextAutoSyncEta()), 60000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  function showToast(message: string) {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 6000);
+  }
 
   const sourcePosts = livePosts ?? posts;
 
@@ -51,6 +95,8 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
   const sorted = useMemo(() => sortByDateDesc(filtered), [filtered]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
   const trend = useMemo(() => computeTrend(filtered), [filtered]);
+  const regions = useMemo(() => computeRegionBreakdown(filtered), [filtered]);
+  const outlets = useMemo(() => computeOutletBreakdown(filtered), [filtered]);
   const alerts = useMemo(() => mostNegative(filtered, 12), [filtered]);
 
   async function handleRefresh() {
@@ -62,6 +108,17 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
       const data: Dataset = await res.json();
       setLivePosts(data.posts.filter((p) => !isExamPrepKaro(p)));
       setLastUpdated(data.generatedAt);
+
+      const time = new Date(data.generatedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      const prevCount = lastCountRef.current;
+      if (prevCount === null) {
+        showToast(`Refreshed — ${data.count} posts as of ${time}`);
+      } else if (data.count > prevCount) {
+        showToast(`Refreshed — ${data.count - prevCount} new post${data.count - prevCount > 1 ? "s" : ""} (${data.count} total)`);
+      } else {
+        showToast(`Up to date — no new posts since last sync (checked ${time})`);
+      }
+      lastCountRef.current = data.count;
     } catch {
       setRefreshError("Couldn't fetch the latest data. Showing the last loaded data.");
     } finally {
@@ -139,7 +196,18 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
           {refreshing ? "Refreshing..." : "Refresh"}
         </button>
       </div>
+      {syncEta && (
+        <p className="text-xs text-muted">
+          Auto-syncs daily &middot; next scheduled run in {syncEta} (&#126;6:00 AM IST)
+        </p>
+      )}
       {refreshError && <p className="text-sm text-sent-negative">{refreshError}</p>}
+      {toast && (
+        <div className="rounded-xl border border-sent-positive/30 bg-sent-positive/10 px-3.5 py-2 text-sm text-ink flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-sent-positive shrink-0" />
+          {toast}
+        </div>
+      )}
 
       <KpiRow kpis={kpis} />
 
@@ -148,6 +216,13 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
           <TrendChart data={trend} />
         </div>
         <SentimentDonut kpis={kpis} />
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+        <div className="lg:col-span-2">
+          <RegionHeatmap data={regions} />
+        </div>
+        <TopSources data={outlets} />
       </div>
 
       <AlertsPanel posts={alerts} />

@@ -171,3 +171,51 @@ export function computeTrend(posts: Post[]): DayStat[] {
 export function mostNegative(posts: Post[], n: number): Post[] {
   return [...posts].sort((a, b) => a.sentimentScore - b.sentimentScore).slice(0, n);
 }
+
+export interface RegionStat {
+  region: string;
+  count: number;
+  avgScore: number;
+  positive: number;
+  negative: number;
+}
+
+/** Region-wise sentiment, for the "which part of the country" heatmap. Posts
+ * with no region tag (national-level coverage, not datelined to a state)
+ * are excluded -- they're not a "part of the country" to shade on the map. */
+export function computeRegionBreakdown(posts: Post[]): RegionStat[] {
+  const map = new Map<string, { sum: number; count: number; positive: number; negative: number }>();
+  for (const p of posts) {
+    if (!p.region) continue;
+    const cur = map.get(p.region) ?? { sum: 0, count: 0, positive: 0, negative: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    if (p.sentimentLabel === "positive") cur.positive += 1;
+    if (p.sentimentLabel === "negative") cur.negative += 1;
+    map.set(p.region, cur);
+  }
+  return Array.from(map.entries())
+    .map(([region, { sum, count, positive, negative }]) => ({ region, count, avgScore: sum / count, positive, negative }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export interface OutletStat {
+  outlet: string;
+  count: number;
+  avgScore: number;
+}
+
+/** Top news outlets / sources by volume, with their average sentiment. */
+export function computeOutletBreakdown(posts: Post[]): OutletStat[] {
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const p of posts) {
+    const outlet = displaySource(p);
+    const cur = map.get(outlet) ?? { sum: 0, count: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    map.set(outlet, cur);
+  }
+  return Array.from(map.entries())
+    .map(([outlet, { sum, count }]) => ({ outlet, count, avgScore: sum / count }))
+    .sort((a, b) => b.count - a.count);
+}
