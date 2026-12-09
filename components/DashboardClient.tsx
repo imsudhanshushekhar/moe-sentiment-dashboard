@@ -7,8 +7,6 @@ import {
   filterByRange,
   sortByDateDesc,
   computeKpis,
-  computeTopicBreakdown,
-  computeSourceBreakdown,
   computeTrend,
   mostNegative,
   isExamPrepKaro,
@@ -18,8 +16,6 @@ import RangeFilter from "@/components/RangeFilter";
 import KpiRow from "@/components/KpiRow";
 import TrendChart from "@/components/TrendChart";
 import SentimentDonut from "@/components/SentimentDonut";
-import TopicBreakdown from "@/components/TopicBreakdown";
-import SourceBreakdown from "@/components/SourceBreakdown";
 import AlertsPanel from "@/components/AlertsPanel";
 import DetailTable from "@/components/DetailTable";
 
@@ -54,8 +50,6 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
 
   const sorted = useMemo(() => sortByDateDesc(filtered), [filtered]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
-  const topics = useMemo(() => computeTopicBreakdown(filtered), [filtered]);
-  const sources = useMemo(() => computeSourceBreakdown(filtered), [filtered]);
   const trend = useMemo(() => computeTrend(filtered), [filtered]);
   const alerts = useMemo(() => mostNegative(filtered, 12), [filtered]);
 
@@ -154,13 +148,6 @@ export default function DashboardClient({ posts }: { posts: Post[] }) {
           <TrendChart data={trend} />
         </div>
         <SentimentDonut kpis={kpis} />
-      </div>
-
-      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
-        <TopicBreakdown data={topics.slice(0, 6)} />
-        <div className="lg:col-span-2">
-          <SourceBreakdown data={sources} />
-        </div>
       </div>
 
       <AlertsPanel posts={alerts} />

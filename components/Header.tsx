@@ -11,9 +11,6 @@ export default function Header() {
           </div>
           <div className="w-px h-7 bg-divider" />
           <Image src="/brand/nice-logo.svg" alt="NICE" width={95} height={42} className="h-9 w-auto" priority />
-          <div className="leading-tight hidden md:block">
-            <div className="text-sm font-semibold text-ink">Public Sentiment Dashboard</div>
-          </div>
         </div>
         <div className="ml-auto flex items-center gap-2 text-sm text-muted">
           <span className="hidden sm:inline">National Insight Center of Education</span>

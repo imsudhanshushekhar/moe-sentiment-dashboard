@@ -148,46 +148,6 @@ export function computeKpis(posts: Post[]): Kpis {
   };
 }
 
-export interface TopicStat {
-  topic: string;
-  label: string;
-  count: number;
-  avgScore: number;
-}
-
-export function computeTopicBreakdown(posts: Post[]): TopicStat[] {
-  const map = new Map<string, { sum: number; count: number }>();
-  for (const p of posts) {
-    const cur = map.get(p.topic) ?? { sum: 0, count: 0 };
-    cur.sum += p.sentimentScore;
-    cur.count += 1;
-    map.set(p.topic, cur);
-  }
-  return Array.from(map.entries())
-    .map(([topic, { sum, count }]) => ({ topic, label: topicLabel(topic), count, avgScore: sum / count }))
-    .sort((a, b) => b.count - a.count);
-}
-
-export interface SourceStat {
-  source: string;
-  positive: number;
-  negative: number;
-  neutral: number;
-  mixed: number;
-  total: number;
-}
-
-export function computeSourceBreakdown(posts: Post[]): SourceStat[] {
-  const map = new Map<string, SourceStat>();
-  for (const p of posts) {
-    const cur = map.get(p.source) ?? { source: p.source, positive: 0, negative: 0, neutral: 0, mixed: 0, total: 0 };
-    cur[p.sentimentLabel] += 1;
-    cur.total += 1;
-    map.set(p.source, cur);
-  }
-  return Array.from(map.values()).sort((a, b) => b.total - a.total);
-}
-
 export interface DayStat {
   date: string;
   avgScore: number;
