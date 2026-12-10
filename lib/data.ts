@@ -190,19 +190,22 @@ export function sortBySeverity(posts: Post[]): Post[] {
   });
 }
 
-/** Like sortBySeverity, but gives nationally-recognized outlets a boost worth
- * about a day of recency so established news houses/print mastheads surface
- * near the top of a short feed instead of being buried under same-day coverage
- * from smaller/niche sites -- without hiding genuinely newer breaking items. */
+/** Source-prominence tier for same-date ordering: major news outlets first,
+ * then other news sites, then YouTube, then everything else (Reddit, etc). */
+function outletTier(p: Post): number {
+  if (p.source === "news") return isMajorOutlet(p) ? 0 : 1;
+  if (p.source === "youtube") return 2;
+  return 3;
+}
+
+/** Latest date first (today before yesterday, etc); within the same date,
+ * major news outlets first, then other news, then YouTube, then other sources. */
 export function sortSpotlightFeed(posts: Post[]): Post[] {
-  const rank = (p: Post) => {
-    const daysAgo = (Date.now() - new Date(p.date).getTime()) / 86400000;
-    return -daysAgo + (isMajorOutlet(p) ? 1 : 0);
-  };
   return [...posts].sort((a, b) => {
-    const diff = rank(b) - rank(a);
-    if (Math.abs(diff) > 1e-9) return diff;
-    return a.sentimentScore - b.sentimentScore;
+    const dateA = new Date(a.date).toDateString();
+    const dateB = new Date(b.date).toDateString();
+    if (dateA !== dateB) return new Date(b.date).getTime() - new Date(a.date).getTime();
+    return outletTier(a) - outletTier(b);
   });
 }
 

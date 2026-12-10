@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, topicLabel, displaySource, sentimentPhrase, sortBySeverity, sortSpotlightFeed } from "@/lib/data";
+import { computeKpis, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -15,9 +15,8 @@ const SEGMENT_COLORS: Record<string, string> = {
 };
 
 export default function Spotlight({ posts }: { posts: Post[] }) {
-  const issues = sortBySeverity(posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative"));
-  const issueIds = new Set(issues.map((p) => p.id));
-  const other = sortSpotlightFeed(posts.filter((p) => !issueIds.has(p.id)));
+  const feed = sortSpotlightFeed(posts);
+  const issueCount = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative").length;
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
 
@@ -33,7 +32,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
 
       <div className="px-4 py-2.5 border-b border-divider flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="text-ink"><b>{kpis.total}</b> <span className="text-muted">tracked</span></span>
-        <span className="text-sent-negative"><b>{issues.length}</b> <span className="text-muted">issues</span></span>
+        <span className="text-sent-negative"><b>{issueCount}</b> <span className="text-muted">issues</span></span>
         <span className={kpis.avgAll < 0 ? "text-sent-negative" : "text-sent-positive"}>
           <b>{sentimentPhrase(kpis.avgAll)}</b> <span className="text-muted">overall</span>
         </span>
@@ -47,54 +46,27 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-divider bg-card">
-        <div className="p-3">
-          <h3 className="text-sm font-semibold text-sent-negative mb-1.5 flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-sent-negative" /> Reported issues &amp; concerns ({issues.length})
-          </h3>
-          <ul className="divide-y divide-divider/60 max-h-72 overflow-y-auto pr-1">
-            {issues.slice(0, 20).map((p) => (
-              <li key={p.id} className="py-1.5 text-sm">
-                <div className="flex items-start gap-1.5">
-                  <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
-                  <div className="flex-1 min-w-0">
-                    <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
-                      {p.text}
-                    </HeadlineLink>
-                    <div className="text-[11px] text-muted mt-0.5">
-                      {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
-                    </div>
+      <div className="bg-card p-3">
+        <ul className="divide-y divide-divider/60 max-h-[32rem] overflow-y-auto pr-1">
+          {feed.slice(0, 60).map((p) => (
+            <li key={p.id} className="py-1.5 text-sm">
+              <div className="flex items-start gap-1.5">
+                <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
+                <div className="flex-1 min-w-0">
+                  <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
+                    {p.text}
+                  </HeadlineLink>
+                  <div className="text-[11px] text-muted mt-0.5">
+                    {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
                   </div>
                 </div>
-              </li>
-            ))}
-            {issues.length === 0 && (
-              <li className="py-2 text-sm text-muted">No issues flagged in the tracked window.</li>
-            )}
-          </ul>
-        </div>
-        <div className="p-3">
-          <h3 className="text-sm font-semibold text-amber mb-1.5 flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber" /> Launch coverage &amp; usage guidance ({other.length})
-          </h3>
-          <ul className="divide-y divide-divider/60 max-h-72 overflow-y-auto pr-1">
-            {other.slice(0, 30).map((p) => (
-              <li key={p.id} className="py-1.5 text-sm">
-                <div className="flex items-start gap-1.5">
-                  <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
-                  <div className="flex-1 min-w-0">
-                    <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
-                      {p.text}
-                    </HeadlineLink>
-                    <div className="text-[11px] text-muted mt-0.5">
-                      {displaySource(p)} &middot; {fmtDate(p.date)}
-                    </div>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+              </div>
+            </li>
+          ))}
+          {feed.length === 0 && (
+            <li className="py-2 text-sm text-muted">Nothing tracked yet.</li>
+          )}
+        </ul>
       </div>
     </section>
   );
