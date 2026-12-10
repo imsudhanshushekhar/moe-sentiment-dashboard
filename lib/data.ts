@@ -74,7 +74,31 @@ const OUTLET_NAMES: Record<string, string> = {
   "lokmatnews.in": "Lokmat News Hindi",
   "timesnowhindi.com": "Times Now Navbharat",
   "hindusthansamachar.in": "Hindustan Samachar",
+  "ndtv.com": "NDTV",
+  "news18.com": "News18",
 };
+
+/** Nationally-recognized news houses / print mastheads -- used to surface
+ * their coverage above smaller/niche outlets of similar recency in the
+ * Spotlight, rather than sorting by raw publish date alone. */
+const MAJOR_OUTLET_HOSTS = new Set([
+  "thehindu.com", "hindustantimes.com", "indiatoday.in", "timesofindia.com",
+  "timesofindia.indiatimes.com", "economictimes.indiatimes.com", "ndtv.com",
+  "news18.com", "indianexpress.com", "business-standard.com", "moneycontrol.com",
+  "livemint.com", "telegraphindia.com", "newindianexpress.com", "tribuneindia.com",
+  "deccanherald.com", "deccanchronicle.com", "jagran.com", "amarujala.com",
+  "abplive.com", "bhaskarhindi.com", "lokmat.com", "ddnews.gov.in",
+]);
+
+export function isMajorOutlet(p: Post): boolean {
+  if (p.source !== "news" || !p.url) return false;
+  try {
+    const host = new URL(p.url).hostname.replace(/^www\./, "");
+    return MAJOR_OUTLET_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
 
 export function outletLabel(url: string | null): string | null {
   if (!url) return null;
@@ -162,6 +186,22 @@ export function sortBySeverity(posts: Post[]): Post[] {
     const dateA = new Date(a.date).toDateString();
     const dateB = new Date(b.date).toDateString();
     if (dateA !== dateB) return new Date(b.date).getTime() - new Date(a.date).getTime();
+    return a.sentimentScore - b.sentimentScore;
+  });
+}
+
+/** Like sortBySeverity, but gives nationally-recognized outlets a boost worth
+ * about a day of recency so established news houses/print mastheads surface
+ * near the top of a short feed instead of being buried under same-day coverage
+ * from smaller/niche sites -- without hiding genuinely newer breaking items. */
+export function sortSpotlightFeed(posts: Post[]): Post[] {
+  const rank = (p: Post) => {
+    const daysAgo = (Date.now() - new Date(p.date).getTime()) / 86400000;
+    return -daysAgo + (isMajorOutlet(p) ? 1 : 0);
+  };
+  return [...posts].sort((a, b) => {
+    const diff = rank(b) - rank(a);
+    if (Math.abs(diff) > 1e-9) return diff;
     return a.sentimentScore - b.sentimentScore;
   });
 }

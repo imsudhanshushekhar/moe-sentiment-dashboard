@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, topicLabel, displaySource, sentimentPhrase, sortBySeverity } from "@/lib/data";
+import { computeKpis, topicLabel, displaySource, sentimentPhrase, sortBySeverity, sortSpotlightFeed } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 
@@ -17,7 +17,7 @@ const SEGMENT_COLORS: Record<string, string> = {
 export default function Spotlight({ posts }: { posts: Post[] }) {
   const issues = sortBySeverity(posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative"));
   const issueIds = new Set(issues.map((p) => p.id));
-  const other = sortBySeverity(posts.filter((p) => !issueIds.has(p.id)));
+  const other = sortSpotlightFeed(posts.filter((p) => !issueIds.has(p.id)));
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
 
@@ -78,7 +78,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
             <span className="h-1.5 w-1.5 rounded-full bg-amber" /> Launch coverage &amp; usage guidance ({other.length})
           </h3>
           <ul className="divide-y divide-divider/60 max-h-72 overflow-y-auto pr-1">
-            {other.slice(0, 20).map((p) => (
+            {other.slice(0, 30).map((p) => (
               <li key={p.id} className="py-1.5 text-sm">
                 <div className="flex items-start gap-1.5">
                   <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
