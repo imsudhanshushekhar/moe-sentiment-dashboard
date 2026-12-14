@@ -19,18 +19,34 @@ const LABELS: Record<string, string> = {
 
 const SERIES = ["positivePct", "neutralPct", "mixedPct", "negativePct"] as const;
 
-export default function ExamPrepKaroSentimentChart({ data }: { data: SentimentPctDayStat[] }) {
+/** Daily % share of each sentiment label, as 4 lines -- scale-independent
+ * of raw volume, so a single high-volume day doesn't bury a smaller but
+ * shifting mix on later, lower-volume days. Reused for both the Exam Prep
+ * Karo spotlight and the General Monitoring trend. */
+export default function SentimentTrendChart({
+  data,
+  title = "Sentiment Trend",
+  subtitle = "% of coverage per day",
+  height = 150,
+  bordered = false,
+}: {
+  data: SentimentPctDayStat[];
+  title?: string;
+  subtitle?: string;
+  height?: number;
+  bordered?: boolean;
+}) {
   const fmtDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 
-  return (
-    <div className="px-3 pt-2">
-      <h3 className="text-xs font-semibold text-ink mb-1">
-        Media sentiment trend <span className="font-normal text-muted">&mdash; % of coverage per day</span>
+  const chart = (
+    <>
+      <h3 className={bordered ? "text-base font-semibold text-ink mb-1" : "text-xs font-semibold text-ink mb-1"}>
+        {title} <span className="font-normal text-muted">&mdash; {subtitle}</span>
       </h3>
       {data.length === 0 ? (
         <p className="text-xs text-muted py-4 text-center">No data yet.</p>
       ) : (
-        <ResponsiveContainer width="100%" height={150}>
+        <ResponsiveContainer width="100%" height={height}>
           <LineChart data={data} margin={{ top: 2, right: 6, left: 0, bottom: 0 }}>
             <Legend
               verticalAlign="top"
@@ -64,6 +80,12 @@ export default function ExamPrepKaroSentimentChart({ data }: { data: SentimentPc
           </LineChart>
         </ResponsiveContainer>
       )}
-    </div>
+    </>
   );
+
+  if (!bordered) {
+    return <div className="px-3 pt-2">{chart}</div>;
+  }
+
+  return <div className="rounded-xl border border-divider bg-card p-4 shadow-sm h-full">{chart}</div>;
 }

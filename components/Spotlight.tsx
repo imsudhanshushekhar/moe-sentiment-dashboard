@@ -3,7 +3,7 @@ import { computeKpis, computeSentimentPctByDay, topicLabel, displaySource, senti
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 import SentimentIconRow from "@/components/SentimentIconRow";
-import ExamPrepKaroSentimentChart from "@/components/ExamPrepKaroSentimentChart";
+import SentimentTrendChart from "@/components/SentimentTrendChart";
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
@@ -86,7 +86,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <ExamPrepKaroSentimentChart data={sentimentPctByDay} />
+      <SentimentTrendChart data={sentimentPctByDay} title="Media sentiment trend" />
 
       <div className="bg-card p-3 grid md:grid-cols-2 gap-3">
         <SourceSection title="News Coverage" icon={"\u{1F4F0}"} posts={newsPosts} />

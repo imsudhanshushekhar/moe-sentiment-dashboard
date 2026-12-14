@@ -235,26 +235,6 @@ export function computeKpis(posts: Post[]): Kpis {
   };
 }
 
-export interface DayStat {
-  date: string;
-  avgScore: number;
-  count: number;
-}
-
-export function computeTrend(posts: Post[]): DayStat[] {
-  const map = new Map<string, { sum: number; count: number }>();
-  for (const p of posts) {
-    const day = p.date.slice(0, 10);
-    const cur = map.get(day) ?? { sum: 0, count: 0 };
-    cur.sum += p.sentimentScore;
-    cur.count += 1;
-    map.set(day, cur);
-  }
-  return Array.from(map.entries())
-    .map(([date, { sum, count }]) => ({ date, avgScore: sum / count, count }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-}
-
 export interface DayLabelStat {
   date: string;
   positive: number;
