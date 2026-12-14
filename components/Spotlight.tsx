@@ -1,5 +1,5 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, computeSentimentByDayLabel, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
+import { computeKpis, computeConfusionTrend, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 import ExamPrepKaroSentimentChart from "@/components/ExamPrepKaroSentimentChart";
@@ -20,7 +20,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
   const issueCount = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative").length;
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
-  const sentimentByDay = computeSentimentByDayLabel(posts);
+  const confusionTrend = computeConfusionTrend(posts);
 
   return (
     <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
@@ -48,7 +48,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <ExamPrepKaroSentimentChart data={sentimentByDay} />
+      <ExamPrepKaroSentimentChart data={confusionTrend} />
 
       <div className="bg-card p-3">
         <ul className="divide-y divide-divider/60 max-h-[32rem] overflow-y-auto pr-1">
