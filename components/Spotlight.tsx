@@ -2,6 +2,7 @@ import type { Post } from "@/lib/types";
 import { computeKpis, computeSentimentPctByDay, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
+import SentimentIconRow from "@/components/SentimentIconRow";
 import ExamPrepKaroSentimentChart from "@/components/ExamPrepKaroSentimentChart";
 
 function fmtDate(iso: string) {
@@ -15,12 +16,49 @@ const SEGMENT_COLORS: Record<string, string> = {
   mixed: "#00ABAB",
 };
 
-export default function Spotlight({ posts }: { posts: Post[] }) {
+function SourceSection({ title, icon, posts }: { title: string; icon: string; posts: Post[] }) {
   const feed = sortSpotlightFeed(posts);
+  const kpis = computeKpis(posts);
+
+  return (
+    <div className="rounded-xl border border-divider/70 bg-background/40 p-2.5">
+      <h4 className="text-sm font-semibold text-ink flex items-center gap-1.5 mb-1.5">
+        <span className="leading-none">{icon}</span>
+        {title}
+        <span className="text-muted font-normal">({kpis.total})</span>
+      </h4>
+      <SentimentIconRow kpis={kpis} />
+      <ul className="divide-y divide-divider/60 max-h-56 overflow-y-auto pr-1 mt-2">
+        {feed.slice(0, 40).map((p) => (
+          <li key={p.id} className="py-1.5 text-sm">
+            <div className="flex items-start gap-1.5">
+              <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
+              <div className="flex-1 min-w-0">
+                <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
+                  {p.text}
+                </HeadlineLink>
+                <div className="text-[11px] text-muted mt-0.5">
+                  {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+        {feed.length === 0 && <li className="py-2 text-sm text-muted">Nothing tracked yet.</li>}
+      </ul>
+    </div>
+  );
+}
+
+export default function Spotlight({ posts }: { posts: Post[] }) {
   const issueCount = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative").length;
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
   const sentimentPctByDay = computeSentimentPctByDay(posts);
+
+  const newsPosts = posts.filter((p) => p.source === "news");
+  const youtubePosts = posts.filter((p) => p.source === "youtube");
+  const otherPosts = posts.filter((p) => p.source !== "news" && p.source !== "youtube");
 
   return (
     <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
@@ -50,28 +88,16 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
 
       <ExamPrepKaroSentimentChart data={sentimentPctByDay} />
 
-      <div className="bg-card p-3">
-        <ul className="divide-y divide-divider/60 max-h-[32rem] overflow-y-auto pr-1">
-          {feed.slice(0, 60).map((p) => (
-            <li key={p.id} className="py-1.5 text-sm">
-              <div className="flex items-start gap-1.5">
-                <SentimentPill label={p.sentimentLabel} score={p.sentimentScore} />
-                <div className="flex-1 min-w-0">
-                  <HeadlineLink url={p.url} className="line-clamp-2 leading-snug text-ink">
-                    {p.text}
-                  </HeadlineLink>
-                  <div className="text-[11px] text-muted mt-0.5">
-                    {displaySource(p)} &middot; {topicLabel(p.topic)} &middot; {fmtDate(p.date)}
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-          {feed.length === 0 && (
-            <li className="py-2 text-sm text-muted">Nothing tracked yet.</li>
-          )}
-        </ul>
+      <div className="bg-card p-3 grid md:grid-cols-2 gap-3">
+        <SourceSection title="News Coverage" icon={"\u{1F4F0}"} posts={newsPosts} />
+        <SourceSection title="YouTube Coverage" icon={"\u{25B6}\u{FE0F}"} posts={youtubePosts} />
       </div>
+
+      {otherPosts.length > 0 && (
+        <div className="bg-card px-3 pb-3">
+          <SourceSection title="Other Sources" icon={"\u{1F4AC}"} posts={otherPosts} />
+        </div>
+      )}
     </section>
   );
 }
