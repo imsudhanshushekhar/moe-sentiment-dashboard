@@ -256,6 +256,49 @@ export function computeSentimentByDayLabel(posts: Post[]): DayLabelStat[] {
   return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export interface DayVolumeStat {
+  date: string;
+  count: number;
+  avgScore: number;
+  dominant: "negative" | "mixed" | "neutral" | "positive";
+}
+
+/** Posts per day, each day tagged with its dominant sentiment label --
+ * ties favor the more concerning label first, since this feeds a
+ * monitoring view. Simpler single-number-per-day read than a multi-line
+ * % breakdown, while still showing both volume and mood at a glance. */
+export function computeDailyVolume(posts: Post[]): DayVolumeStat[] {
+  const byLabel = computeSentimentByDayLabel(posts);
+  const avgScoreByDay = new Map<string, number>();
+  for (const trend of computeTrendInternal(posts)) {
+    avgScoreByDay.set(trend.date, trend.avgScore);
+  }
+  return byLabel.map((d) => {
+    const count = d.positive + d.neutral + d.mixed + d.negative;
+    let dominant: DayVolumeStat["dominant"] = "neutral";
+    let max = -1;
+    for (const label of ["negative", "mixed", "neutral", "positive"] as const) {
+      if (d[label] > max) {
+        max = d[label];
+        dominant = label;
+      }
+    }
+    return { date: d.date, count, avgScore: avgScoreByDay.get(d.date) ?? 0, dominant };
+  });
+}
+
+function computeTrendInternal(posts: Post[]): { date: string; avgScore: number }[] {
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const p of posts) {
+    const day = p.date.slice(0, 10);
+    const cur = map.get(day) ?? { sum: 0, count: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    map.set(day, cur);
+  }
+  return Array.from(map.entries()).map(([date, { sum, count }]) => ({ date, avgScore: sum / count }));
+}
+
 export interface SentimentPctDayStat {
   date: string;
   positivePct: number;

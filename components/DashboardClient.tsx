@@ -7,7 +7,7 @@ import {
   filterByRange,
   sortBySeverity,
   computeKpis,
-  computeSentimentPctByDay,
+  computeDailyVolume,
   computeTopicBreakdown,
   mostNegative,
   isExamPrepKaro,
@@ -17,7 +17,7 @@ import Header from "@/components/Header";
 import Spotlight from "@/components/Spotlight";
 import RangeFilter from "@/components/RangeFilter";
 import KpiRow from "@/components/KpiRow";
-import SentimentTrendChart from "@/components/SentimentTrendChart";
+import DailyVolumeChart from "@/components/DailyVolumeChart";
 import TopicBreakdown from "@/components/TopicBreakdown";
 import AlertsPanel from "@/components/AlertsPanel";
 import DetailTable from "@/components/DetailTable";
@@ -99,7 +99,7 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
 
   const sorted = useMemo(() => sortBySeverity(headlineFeed), [headlineFeed]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
-  const trend = useMemo(() => computeSentimentPctByDay(filtered), [filtered]);
+  const trend = useMemo(() => computeDailyVolume(filtered), [filtered]);
   const topics = useMemo(() => computeTopicBreakdown(filtered), [filtered]);
   const alerts = useMemo(() => mostNegative(headlineFeed, 12), [headlineFeed]);
 
@@ -224,7 +224,7 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
 
           <div className="grid lg:grid-cols-3 gap-4 items-stretch">
             <div className="lg:col-span-2">
-              <SentimentTrendChart data={trend} bordered height={240} />
+              <DailyVolumeChart data={trend} />
             </div>
             <TopicBreakdown data={topics} />
           </div>
