@@ -363,3 +363,25 @@ export function computeOutletBreakdown(posts: Post[]): OutletStat[] {
     .map(([outlet, { sum, count }]) => ({ outlet, count, avgScore: sum / count }))
     .sort((a, b) => b.count - a.count);
 }
+
+export interface TopicStat {
+  topic: string;
+  count: number;
+  avgScore: number;
+}
+
+/** Topics by volume, with their average sentiment -- which subjects are
+ * actually driving the overall sentiment number, rather than just the
+ * single aggregate average (already shown in the KPI row / trend chart). */
+export function computeTopicBreakdown(posts: Post[]): TopicStat[] {
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const p of posts) {
+    const cur = map.get(p.topic) ?? { sum: 0, count: 0 };
+    cur.sum += p.sentimentScore;
+    cur.count += 1;
+    map.set(p.topic, cur);
+  }
+  return Array.from(map.entries())
+    .map(([topic, { sum, count }]) => ({ topic, count, avgScore: sum / count }))
+    .sort((a, b) => b.count - a.count);
+}

@@ -8,8 +8,7 @@ import {
   sortBySeverity,
   computeKpis,
   computeTrend,
-  computeRegionBreakdown,
-  computeOutletBreakdown,
+  computeTopicBreakdown,
   mostNegative,
   isExamPrepKaro,
   topicLabel,
@@ -19,9 +18,7 @@ import Spotlight from "@/components/Spotlight";
 import RangeFilter from "@/components/RangeFilter";
 import KpiRow from "@/components/KpiRow";
 import TrendChart from "@/components/TrendChart";
-import SentimentDonut from "@/components/SentimentDonut";
-import RegionHeatmap from "@/components/RegionHeatmap";
-import TopSources from "@/components/TopSources";
+import TopicBreakdown from "@/components/TopicBreakdown";
 import AlertsPanel from "@/components/AlertsPanel";
 import DetailTable from "@/components/DetailTable";
 
@@ -97,14 +94,13 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
   // News & YouTube coverage only -- raw social posts (Reddit) read as casual
   // chatter, not newsroom-style headlines, so they're kept out of the
   // headline feed/alerts here but still counted everywhere else (KPIs,
-  // trend, regions, Top Sources) so Reddit's presence is still visible.
+  // trend, topic breakdown) so Reddit's presence is still visible.
   const headlineFeed = useMemo(() => filtered.filter((p) => p.source !== "reddit"), [filtered]);
 
   const sorted = useMemo(() => sortBySeverity(headlineFeed), [headlineFeed]);
   const kpis = useMemo(() => computeKpis(filtered), [filtered]);
   const trend = useMemo(() => computeTrend(filtered), [filtered]);
-  const regions = useMemo(() => computeRegionBreakdown(filtered), [filtered]);
-  const outlets = useMemo(() => computeOutletBreakdown(filtered), [filtered]);
+  const topics = useMemo(() => computeTopicBreakdown(filtered), [filtered]);
   const alerts = useMemo(() => mostNegative(headlineFeed, 12), [headlineFeed]);
 
   async function handleRefresh() {
@@ -230,14 +226,7 @@ export default function DashboardClient({ posts, examPrepKaroPosts }: { posts: P
             <div className="lg:col-span-2">
               <TrendChart data={trend} />
             </div>
-            <SentimentDonut kpis={kpis} />
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-4 items-stretch">
-            <div className="lg:col-span-2">
-              <RegionHeatmap data={regions} />
-            </div>
-            <TopSources data={outlets} />
+            <TopicBreakdown data={topics} />
           </div>
 
           <AlertsPanel posts={alerts} />
