@@ -30,8 +30,14 @@ export default function ExamPrepKaroSentimentChart({ data }: { data: SentimentPc
       {data.length === 0 ? (
         <p className="text-xs text-muted py-4 text-center">No data yet.</p>
       ) : (
-        <ResponsiveContainer width="100%" height={120}>
+        <ResponsiveContainer width="100%" height={150}>
           <LineChart data={data} margin={{ top: 2, right: 6, left: 0, bottom: 0 }}>
+            <Legend
+              verticalAlign="top"
+              formatter={(value) => LABELS[value] ?? value}
+              wrapperStyle={{ fontSize: 9, paddingBottom: 4 }}
+              height={18}
+            />
             <CartesianGrid stroke="#D0D0CE" strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="date" tickFormatter={fmtDate} fontSize={9} stroke="#53565A" height={16} />
             <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} fontSize={9} width={34} stroke="#53565A" />
@@ -39,11 +45,12 @@ export default function ExamPrepKaroSentimentChart({ data }: { data: SentimentPc
               labelFormatter={(d) => fmtDate(String(d))}
               formatter={(value, name, item) => {
                 const count = (item?.payload as SentimentPctDayStat | undefined)?.count ?? 0;
-                return [`${(value as number).toFixed(0)}% (of ${count} posts)`, LABELS[String(name)] ?? String(name)];
+                return [`${(value as number).toFixed(0)}% (${count} posts)`, LABELS[String(name)] ?? String(name)];
               }}
-              contentStyle={{ fontSize: 11, borderRadius: 8, borderColor: "#D0D0CE" }}
+              contentStyle={{ fontSize: 10, borderRadius: 8, borderColor: "#D0D0CE", lineHeight: 1.3 }}
+              itemStyle={{ padding: 0 }}
+              wrapperStyle={{ zIndex: 50 }}
             />
-            <Legend formatter={(value) => LABELS[value] ?? value} wrapperStyle={{ fontSize: 9 }} height={16} />
             {SERIES.map((key) => (
               <Line
                 key={key}
