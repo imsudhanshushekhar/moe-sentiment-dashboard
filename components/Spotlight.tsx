@@ -3,7 +3,6 @@ import { computeKpis, computeSentimentPctByDay, topicLabel, displaySource, senti
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 import ExamPrepKaroSentimentChart from "@/components/ExamPrepKaroSentimentChart";
-import ExamPrepKaroVolumeChart from "@/components/ExamPrepKaroVolumeChart";
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
@@ -49,10 +48,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-2">
-        <ExamPrepKaroSentimentChart data={sentimentPctByDay} />
-        <ExamPrepKaroVolumeChart data={sentimentPctByDay} />
-      </div>
+      <ExamPrepKaroSentimentChart data={sentimentPctByDay} />
 
       <div className="bg-card p-3">
         <ul className="divide-y divide-divider/60 max-h-[32rem] overflow-y-auto pr-1">
