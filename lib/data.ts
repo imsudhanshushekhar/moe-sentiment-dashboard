@@ -276,20 +276,30 @@ export function computeSentimentByDayLabel(posts: Post[]): DayLabelStat[] {
   return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export interface ConfusionDayStat {
+export interface SentimentPctDayStat {
   date: string;
-  pctNegativeMixed: number;
+  positivePct: number;
+  neutralPct: number;
+  mixedPct: number;
+  negativePct: number;
   count: number;
 }
 
-/** Daily share (0-100) of coverage that's negative or mixed ("confused"),
- * rather than raw counts -- so a single high-volume day (e.g. launch day)
- * doesn't visually bury a smaller but worsening trend on later days. */
-export function computeConfusionTrend(posts: Post[]): ConfusionDayStat[] {
+/** Daily share (0-100) of each sentiment label, rather than raw counts --
+ * so a single high-volume day (e.g. launch day) doesn't visually bury a
+ * smaller but shifting mix on later, lower-volume days. */
+export function computeSentimentPctByDay(posts: Post[]): SentimentPctDayStat[] {
   return computeSentimentByDayLabel(posts).map((d) => {
     const count = d.positive + d.neutral + d.mixed + d.negative;
-    const confused = d.mixed + d.negative;
-    return { date: d.date, pctNegativeMixed: count ? (confused / count) * 100 : 0, count };
+    const pct = (n: number) => (count ? (n / count) * 100 : 0);
+    return {
+      date: d.date,
+      positivePct: pct(d.positive),
+      neutralPct: pct(d.neutral),
+      mixedPct: pct(d.mixed),
+      negativePct: pct(d.negative),
+      count,
+    };
   });
 }
 

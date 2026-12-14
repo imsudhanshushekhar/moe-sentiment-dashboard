@@ -1,8 +1,9 @@
 import type { Post } from "@/lib/types";
-import { computeKpis, computeConfusionTrend, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
+import { computeKpis, computeSentimentPctByDay, topicLabel, displaySource, sentimentPhrase, sortSpotlightFeed } from "@/lib/data";
 import SentimentPill from "@/components/SentimentPill";
 import HeadlineLink from "@/components/HeadlineLink";
 import ExamPrepKaroSentimentChart from "@/components/ExamPrepKaroSentimentChart";
+import ExamPrepKaroVolumeChart from "@/components/ExamPrepKaroVolumeChart";
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
@@ -20,7 +21,7 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
   const issueCount = posts.filter((p) => p.topic === "digital_platform_issues" || p.sentimentLabel === "negative").length;
   const kpis = computeKpis(posts);
   const total = Math.max(1, kpis.total);
-  const confusionTrend = computeConfusionTrend(posts);
+  const sentimentPctByDay = computeSentimentPctByDay(posts);
 
   return (
     <section className="rounded-2xl border border-divider bg-card shadow-sm overflow-hidden">
@@ -48,7 +49,10 @@ export default function Spotlight({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <ExamPrepKaroSentimentChart data={confusionTrend} />
+      <div className="grid md:grid-cols-2 gap-2">
+        <ExamPrepKaroSentimentChart data={sentimentPctByDay} />
+        <ExamPrepKaroVolumeChart data={sentimentPctByDay} />
+      </div>
 
       <div className="bg-card p-3">
         <ul className="divide-y divide-divider/60 max-h-[32rem] overflow-y-auto pr-1">
