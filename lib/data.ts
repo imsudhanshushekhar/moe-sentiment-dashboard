@@ -255,6 +255,27 @@ export function computeTrend(posts: Post[]): DayStat[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export interface DayLabelStat {
+  date: string;
+  positive: number;
+  neutral: number;
+  mixed: number;
+  negative: number;
+}
+
+/** Daily count of each sentiment label -- for visualizing how much of a
+ * story's coverage is negative/mixed ("confusion") vs. positive/neutral. */
+export function computeSentimentByDayLabel(posts: Post[]): DayLabelStat[] {
+  const map = new Map<string, DayLabelStat>();
+  for (const p of posts) {
+    const day = p.date.slice(0, 10);
+    const cur = map.get(day) ?? { date: day, positive: 0, neutral: 0, mixed: 0, negative: 0 };
+    cur[p.sentimentLabel] += 1;
+    map.set(day, cur);
+  }
+  return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function mostNegative(posts: Post[], n: number): Post[] {
   return [...posts].sort((a, b) => a.sentimentScore - b.sentimentScore).slice(0, n);
 }

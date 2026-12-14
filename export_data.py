@@ -35,6 +35,11 @@ def best_date(published_at, collected_at):
     return collected_at
 
 
+def is_exam_prep_karo(keyword):
+    kw = (keyword or "").lower()
+    return "exam prep karo" in kw or "examprepkaro" in kw
+
+
 def main():
     conn = sqlite3.connect(DB_PATH)
     rows = conn.execute(
@@ -52,7 +57,25 @@ def main():
     # Excel/Word reports. This also keeps the static JSON payload small
     # enough to deploy inline.
     MAX_POSTS = 250
-    rows = sorted(rows, key=lambda r: best_date(r[5], r[6]), reverse=True)[:MAX_POSTS]
+    rows_by_recency = sorted(rows, key=lambda r: best_date(r[5], r[6]), reverse=True)
+    general_rows = rows_by_recency[:MAX_POSTS]
+
+    # Exam Prep Karo has its own dedicated Spotlight section/chart, but it's a
+    # small fraction of total volume -- the global recency cap above was
+    # squeezing it down to 2-3 posts even though 100+ exist. Give it its own
+    # allocation so the Spotlight always has enough data, independent of how
+    # much other news is more recent.
+    EPK_MAX_POSTS = 150
+    epk_rows = [r for r in rows_by_recency if is_exam_prep_karo(r[2])][:EPK_MAX_POSTS]
+
+    seen_ids = set()
+    rows = []
+    for r in general_rows + epk_rows:
+        if r[0] in seen_ids:
+            continue
+        seen_ids.add(r[0])
+        rows.append(r)
+    rows.sort(key=lambda r: best_date(r[5], r[6]), reverse=True)
 
     posts = []
     for r in rows:
